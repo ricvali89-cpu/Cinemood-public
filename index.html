@@ -2530,14 +2530,11 @@ async function buildWeeklyTrending(){
 function cmHomeItalyEntries(platformName,now=new Date()){
   const months=["gennaio","febbraio","marzo","aprile","maggio","giugno",
     "luglio","agosto","settembre","ottobre","novembre","dicembre"];
-  const info=String(CURATED_STREAMING_MONTH||"").trim().toLowerCase().match(/^([a-zà]+)\s+(\d{4})$/);
-  if(!info)return [];
-  const month=months.indexOf(info[1])+1,year=Number(info[2]);
-  if(month<1||year!==now.getFullYear()||month!==now.getMonth()+1)return [];
+  const month=now.getMonth()+1,year=now.getFullYear();
   const dayToday=now.getDate();
   const short=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"][month-1];
   const chosen=new Set();
-  return CURATED_STREAMING.filter(entry=>{
+  return cmMonthlyStreamingEntries(now).filter(entry=>{
     if(entry.platform!==platformName||!["movie","tv"].includes(entry.type))return false;
     const match=String(entry.date||"").toLowerCase().match(/^(\d{1,2})\s+([a-z]{3})$/);
     if(!match||match[2]!==short)return false;
@@ -3913,14 +3910,16 @@ const LIMITED_CINEMA_EVENTS = [
   { id:19877, title:"Fist of the North Star", date:"2026-11-30", dates:"30 nov – 2 dic" },
   { title:"In un battito", date:"2026-11-16", dates:"16–18 nov" },
   { title:"L'impero dei sensi", date:"2026-11-09", dates:"9–11 nov" },
-  { title:"Holy Wood Dust", date:"2026-11-23", dates:"23–25 nov" }
+  { title:"Holy Wood Dust", date:"2026-11-23", dates:"23–25 nov" },
+  { id:822653, title:"Puella Magi Madoka Magica the Movie - Il risveglio di Walpurgis", date:"2026-12-10", dates:"10–16 dic" }
 ];
 // Film distribuiti in Italia ma assenti dall'attuale discover TMDB/IT.
 // Ogni eccezione usa un ID TMDB verificato, non il primo omonimo in ricerca.
 const VERIFIED_ITALIAN_CINEMA_FALLBACKS = [
   { id:1649403, date:"2026-11-06" }, // George Michael: The Faith Tour
   { id:1705496, date:"2026-11-05" }, // La mia storia con te
-  { id:19877, date:"2026-11-30" }   // Ken il guerriero (film 1986)
+  { id:19877, date:"2026-11-30" },   // Ken il guerriero (film 1986)
+  { id:822653, date:"2026-12-10" } // Dynit: evento 10–16 dicembre 2026
 ];
 const VERIFIED_ITALIAN_CINEMA_DATES = [
   // Date italiane verificate: dicembre 2026 (Almanacco Cinema, Comingsoon, Disney e Warner Bros. Italia).
@@ -3957,7 +3956,7 @@ function updateUpcomingSubtitle(){
   const el = document.getElementById("upcomingSubtitle");
   if(!el) return;
   if(upcomingActiveTab === "stream"){
-    const monthLabel = currentLang==="en" ? CURATED_STREAMING_MONTH_EN : CURATED_STREAMING_MONTH;
+    const monthLabel = new Intl.DateTimeFormat(currentLang==="en"?"en":"it",{month:"long",year:"numeric"}).format(new Date());
     el.textContent = currentLang==="en" ? `Streaming releases — ${monthLabel}.` : `In streaming — ${monthLabel}.`;
   }else{
     const month = ITA_MONTHS[new Date().getMonth()];
@@ -4087,6 +4086,92 @@ const CURATED_STREAMING = [
   { title:"Verity", type:"movie", date:"1 dic", platform:"MGM+" },
 ];
 
+// Calendario anime Italia: solo date confermate, aggiornato separatamente dal calendario mensile.
+// Fonti per ogni voce; niente copie di trame, episodi settimanali o date estere.
+const CURATED_ANIME_RELEASES = [
+  {
+    "title": "Miraculous World: Tokyo - Stellar Force",
+    "type": "movie",
+    "date": "2026-12-01",
+    "platform": "Netflix",
+    "kind": "catalog",
+    "source": "https://www.animeclick.it/listastreaming/tabella",
+    "confirmation": "https://www.netflix.com/it/title/83037465",
+    "tmdbId": 1147411
+  },
+  {
+    "title": "Evangelion: 1.0 You Are (Not) Alone",
+    "type": "movie",
+    "date": "2026-12-18",
+    "platform": "Netflix",
+    "kind": "catalog",
+    "source": "https://about.netflix.com/en/news/all-four-films-in-evangelion-new-theatrical-edition-series-to-be-available-on-netflix-from-december-18-2026-complete-evangelion-tv-and-film-series-will-be-on-netflix-as-franchise-just-commemorated-its-31st-anniversary",
+    "tmdbId": 15137
+  },
+  {
+    "title": "Evangelion: 2.0 You Can (Not) Advance",
+    "type": "movie",
+    "date": "2026-12-18",
+    "platform": "Netflix",
+    "kind": "catalog",
+    "source": "https://about.netflix.com/en/news/all-four-films-in-evangelion-new-theatrical-edition-series-to-be-available-on-netflix-from-december-18-2026-complete-evangelion-tv-and-film-series-will-be-on-netflix-as-franchise-just-commemorated-its-31st-anniversary",
+    "tmdbId": 22843
+  },
+  {
+    "title": "Evangelion: 3.0 You Can (Not) Redo",
+    "type": "movie",
+    "date": "2026-12-18",
+    "platform": "Netflix",
+    "kind": "catalog",
+    "source": "https://about.netflix.com/en/news/all-four-films-in-evangelion-new-theatrical-edition-series-to-be-available-on-netflix-from-december-18-2026-complete-evangelion-tv-and-film-series-will-be-on-netflix-as-franchise-just-commemorated-its-31st-anniversary",
+    "tmdbId": 75629
+  },
+  {
+    "title": "Evangelion: 3.0+1.0 Thrice Upon a Time",
+    "type": "movie",
+    "date": "2026-12-18",
+    "platform": "Netflix",
+    "kind": "catalog",
+    "source": "https://about.netflix.com/en/news/all-four-films-in-evangelion-new-theatrical-edition-series-to-be-available-on-netflix-from-december-18-2026-complete-evangelion-tv-and-film-series-will-be-on-netflix-as-franchise-just-commemorated-its-31st-anniversary",
+    "tmdbId": 283566
+  },
+  {
+    "title": "Disney Twisted-Wonderland: La serie animata",
+    "type": "tv",
+    "date": "2026-12-23",
+    "platform": "Disney+",
+    "kind": "season",
+    "season": 2,
+    "source": "https://www.disneyplus.com/it-va/browse/entity-f81ee1cb-3794-4631-a8ff-adcf2c10e1f5",
+    "confirmation": "https://www.justwatch.com/it/serie-tv/disney-twisted-wonderland-the-animation/stagione-2"
+  }
+];
+
+function cmMonthlyStreamingEntries(now=new Date()){
+  const months=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+  const short=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"][now.getMonth()];
+  const year=now.getFullYear(),month=now.getMonth()+1,limit=new Date(year,month,0).getDate();
+  const prefix=year+"-"+String(month).padStart(2,"0")+"-";
+  const validDay=d=>Number.isInteger(d)&&d>=1&&d<=limit;
+  const manual=String(CURATED_STREAMING_MONTH).trim().toLowerCase()===months[month-1]+" "+year
+    ?CURATED_STREAMING.filter(e=>{const m=String(e.date).match(/^(\d{1,2})\s+([a-z]{3})$/i);return m&&m[2].toLowerCase()===short&&validDay(Number(m[1]));}):[];
+  const confirmed=CURATED_ANIME_RELEASES.filter(e=>typeof e.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&e.date.startsWith(prefix)&&validDay(Number(e.date.slice(8)))&&["movie","tv"].includes(e.type)&&typeof e.title==="string"&&e.title.trim()&&typeof e.platform==="string")
+    .map(e=>({...e,_anime:true,date:Number(e.date.slice(8))+" "+short}));
+  const seen=new Set();
+  return [...confirmed,...manual].filter(e=>{
+    const key=e.type+"|"+e.platform+"|"+e.title.normalize("NFKC").trim().toLocaleLowerCase("it");
+    if(seen.has(key))return false;
+    seen.add(key);return true;
+  });
+}
+function cmAnimeReleaseLabel(entry,lang){
+  if(!entry._anime)return entry.type==="tv"?(lang==="en"?"Series":"Serie"):(lang==="en"?"Movie":"Film");
+  if(entry.kind==="season"&&Number.isInteger(entry.season)&&entry.season>0)return lang==="en"?"Anime · Season "+entry.season:"Anime · Stagione "+entry.season;
+  if(entry.kind==="catalog")return lang==="en"?"Anime · New to catalog":"Anime · Novità catalogo";
+  if(entry.kind==="special")return lang==="en"?"Anime · Special":"Anime · Speciale";
+  return entry.type==="movie"?(lang==="en"?"Anime movie":"Film anime"):(lang==="en"?"New anime":"Nuovo anime");
+}
+
 async function buildUpcoming(){
   const container = document.getElementById("upcomingResults");
   container.innerHTML = `<div class="loader"><div class="spin"></div>Carico le prossime uscite…</div>`;
@@ -4173,15 +4258,18 @@ async function buildUpcoming(){
     // Con molti titoli evitiamo picchi di richieste simultanee al limite TMDB.
     // Gli elementi e l'ordinamento restano identici alla precedente Promise.all.
     const streamResults = [];
-    for(let offset=0;offset<CURATED_STREAMING.length;offset+=16){
-      const batch = CURATED_STREAMING.slice(offset,offset+16);
+    const monthlyEntries=cmMonthlyStreamingEntries(now);
+    for(let offset=0;offset<monthlyEntries.length;offset+=16){
+      const batch = monthlyEntries.slice(offset,offset+16);
       const matched = await Promise.all(batch.map(entry=>
-        tmdb(entry.type==="tv" ? "/search/tv" : "/search/movie", { query: entry.title })
-          .then(r => { const found = (r.results||[])[0]; return found ? { ...found, media_type: entry.type, _entry: entry } : null; })
+        (entry._anime&&Number.isInteger(entry.tmdbId)&&entry.tmdbId>0
+          ?tmdb("/"+entry.type+"/"+entry.tmdbId).then(r=>r?.id===entry.tmdbId?{results:[r]}:{results:[]})
+          :tmdb(entry.type==="tv" ? "/search/tv" : "/search/movie", { query: entry.title }))
+          .then(r => { const candidates=r.results||[]; const found=entry._anime&&!entry.tmdbId?candidates.find(x=>[x.name,x.title,x.original_name,x.original_title].some(t=>cmHomeNormalizeTitle(t)===cmHomeNormalizeTitle(entry.title))):candidates[0]; return found ? { ...found, media_type: entry.type, _entry: entry } : null; })
           .catch(()=>null)
       ));
       streamResults.push(...matched);
-      if(offset+16<CURATED_STREAMING.length)
+      if(offset+16<monthlyEntries.length)
         await new Promise(resolve=>setTimeout(resolve,300));
     }
 // Converte una data scritta a mano tipo "14 set" in un numero ordinabile (mese*100+giorno).
@@ -4196,7 +4284,7 @@ function parseHandwrittenDate(str){
 }
 
     upcomingStreamItems = streamResults.filter(x=>x && x.poster_path).map(x=>{
-      const kindLabel = x.media_type==="tv" ? (currentLang==="en"?"Series":"Serie") : (currentLang==="en"?"Movie":"Film");
+      const kindLabel = cmAnimeReleaseLabel(x._entry,currentLang);
       const platformObj = PLATFORMS.find(p=>p.name===x._entry.platform);
       return { ...x, _tag: `${x._entry.date} · ${kindLabel} · ${platformLogoTag(platformObj)}${x._entry.platform}` };
     }).sort((a,b)=> parseHandwrittenDate(a._entry.date) - parseHandwrittenDate(b._entry.date));
